@@ -80,8 +80,8 @@ Found 102563 unique terms
 library(magrittr)
 library(tmlite)
 # for fast regular expressions
-# stri_split_* family 2-3 times faster, than R's strsplit
-library(stringi)
+# str_split 2-3 times faster, than R's strsplit
+library(stringr)
 
 # get file names
 filenames <- list.files("~/Downloads/20news-bydate/20news-bydate-train/", full.names=TRUE, recursive = T)
@@ -95,7 +95,7 @@ data <- sapply(filenames, function(x) {
 preprocess_fun <- function(x) {
   tolower(x)
 }
-tokenizer_fun <- function(x) stri_split_regex(x, "[^[:alnum:]]", tokens_only = T)
+tokenizer_fun <- function(x) str_split(x, pattern = boundary(type = "word"))
 # do all job in one batch (as python do)
 system.time({
   corp <- create_dict_corpus(data, preprocess_fun = preprocess_fun, 
@@ -108,7 +108,7 @@ system.time({
 ```
 > user  system elapsed
 
-> 2.309   0.087   2.395 
+> 2.085   0.055   2.140 
 
 ```r
 system.time({
@@ -123,6 +123,6 @@ system.time({
 ```
 > user  system elapsed 
 
-> 2.128   0.086   2.214
+> 1.965   0.063   2.028
   
 ### **`tmlite` is twice faster**

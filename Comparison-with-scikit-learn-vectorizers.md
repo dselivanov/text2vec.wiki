@@ -61,6 +61,7 @@ print()
 > DictVectorizer
 done in 4.839200s at 4.557MB/s
 Found 130125 unique terms
+
 ```python
 print("FeatureHasher on frequency dicts")
 t0 = time()

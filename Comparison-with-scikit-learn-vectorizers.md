@@ -85,11 +85,14 @@ library(tmlite)
 library(stringr)
 
 # get file names
-filenames <- list.files("~/Downloads/20news-bydate/20news-bydate-train/", full.names=TRUE, recursive = T)
+filenames <- list.files("~/Downloads/20news-bydate/20news-bydate-train/", 
+    full.names=TRUE, recursive = T)
 
 # load data and concatenate it
 data <- sapply(filenames, function(x) {
-  txt <- readLines(x) %>% paste(collapse = ' ') %>% iconv(to = 'UTF-8', sub = ' ')
+  txt <- readLines(x) %>% 
+           paste(collapse = ' ') %>%
+           iconv(to = 'UTF-8', sub = ' ')
 }, USE.NAMES = F)
 
 # simple preprocess function to match python behaviour
@@ -99,7 +102,8 @@ preprocess_fun <- function(x) {
 tokenizer_fun <- function(x) str_split(x, pattern = boundary(type = "word"))
 # do all job in one batch (as python do)
 system.time({
-  corp <- create_dict_corpus(data, preprocess_fun = preprocess_fun, 
+  corp <- create_dict_corpus(data, 
+                             preprocess_fun = preprocess_fun, 
                              tokenizer = tokenizer_fun, 
                              ngram = c(1L, 1L), 
                              batch_size = length(data), 
@@ -113,7 +117,8 @@ system.time({
 
 ```r
 system.time({
-  hash_corp <- create_hash_corpus(data, preprocess_fun = preprocess_fun, 
+  hash_corp <- create_hash_corpus(data, 
+                             preprocess_fun = preprocess_fun, 
                              tokenizer = tokenizer_fun, 
                              ngram = c(1L, 1L), 
                              hash_size = 2**18,

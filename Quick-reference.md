@@ -30,7 +30,7 @@ preprocess_fun <- function(x) {
   # text review is in the third column
   txt <- sapply(rows, function(x) x[[3]])
   # tolower, keep only letters
-  simple_preprocess(txt) 
+  tolower(txt) 
 }
 ```
 Read documents and create **dictinary-based** corpus:
@@ -41,8 +41,8 @@ path <- '~/Downloads/labeledTrainData.tsv'
 con <- file(path, open = 'r', blocking = F)
 corp <- create_dict_corpus(src = con, 
                    preprocess_fun = preprocess_fun, 
-                   # simple_tokenizer - split string by whitespace
-                   tokenizer = simple_tokenizer, 
+                   # regexp_tokenizer - split string by words
+                   tokenizer = regexp_tokenizer, 
                    # read by batch of 1000 documents
                    batch_size = 1000,
                    # skip first row - header
@@ -56,9 +56,9 @@ Now we want to try predict sentiment, based on review. For that we will use **gl
 ```r
 dtm <- get_dtm(corpus = corp, type = "dgCMatrix") %>% 
   # remove very common and very uncommon words
-  dtm_transform(filter_commons_transformer, term_freq = c(common = 0.001, uncommon = 0.975)) %>% 
+  transform(filter_commons_transformer, term_freq = c(common = 0.001, uncommon = 0.975)) %>% 
   # make tf-idf transformation
-  dtm_transform(tfidf_transformer)
+  transform(tfidf_transformer)
 dim(dtm)
 ```
 
@@ -126,8 +126,8 @@ Now lets try to construct **dtm** using `HashCorpus` class. Our data is tiny, bu
 con <- file(path, open = 'r', blocking = F)
 hash_corp <- create_hash_corpus(src = con, 
                            preprocess_fun = preprocess_fun, 
-                           # simple_tokenizer - split string by whitespace
-                           tokenizer = simple_tokenizer, 
+                           # regexp_tokenizer - split string by words
+                           tokenizer = regexp_tokenizer, 
                            # read by batch of 1000 documents
                            batch_size = 1000,
                            # skip first row - header
@@ -135,8 +135,8 @@ hash_corp <- create_hash_corpus(src = con,
                            # don't show progress bar because of knitr
                            progress = F)
 hash_dtm <- get_dtm(corpus = hash_corp, type = "dgCMatrix") %>% 
-  dtm_transform(filter_commons_transformer, term_freq = c(common = 0.001, uncommon = 0.975)) %>% 
-  dtm_transform(tfidf_transformer)
+  transform(filter_commons_transformer, term_freq = c(common = 0.001, uncommon = 0.975)) %>% 
+  transform(tfidf_transformer)
 # note, that ncol(hash_dtm) > ncol(dtm). Effect of collisions - we can fix this by increasing `hash_size` parameter .
 dim(hash_dtm)
 ```

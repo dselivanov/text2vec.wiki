@@ -7,7 +7,7 @@ Suppose text file is very large, but it contains 3 tab-separated columns. Only o
 First load libraries:
 
 ```r
-library(tmlite)
+library(text2vec)
 ```
 
 ```

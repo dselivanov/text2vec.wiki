@@ -1,4 +1,4 @@
-[see this issue](https://github.com/dselivanov/tmlite/issues/23)
+[see this issue](https://github.com/dselivanov/text2vec/issues/23)
 
 While tm sucks, I missed really(!) nice [quanteda](https://github.com/kbenoit/quanteda) package.
 Here is performance comparison:
@@ -7,10 +7,10 @@ Here is performance comparison:
 2. [unigrams + bigrams](#bigrams)
 
 # Short conclusion for lazybones
-On **unigrams** tmlite only 1.6x times faster on this dataset. Actually this is not so important - quanteda performs very well (note, that it is written in R). On larger datasets (I tried [large collection of short texts](https://d396qusza40orc.cloudfront.net/mmds/datasets/sentences.txt.zip) ) tmlite always 2x faster. 
-What really matters - memory footprint. tmlite use 2x less RAM for dtm construction. (and also provides API for streaming corpus construction from any `connection` object - this method is really ram friendly)
+On **unigrams** text2vec only 1.6x times faster on this dataset. Actually this is not so important - quanteda performs very well (note, that it is written in R). On larger datasets (I tried [large collection of short texts](https://d396qusza40orc.cloudfront.net/mmds/datasets/sentences.txt.zip) ) text2vec always 2x faster. 
+What really matters - memory footprint. text2vec use 2x less RAM for dtm construction. (and also provides API for streaming corpus construction from any `connection` object - this method is really ram friendly)
 
-On **unigrams + bigrams**  tmlite more than order (>10x) faster and uses much much less RAM (because ngram tokenization written in C++ and tightly integrated into text vectorization process). Also note, that quanteda uses `mclapply` for ngram tokenization.
+On **unigrams + bigrams**  text2vec more than order (>10x) faster and uses much much less RAM (because ngram tokenization written in C++ and tightly integrated into text vectorization process). Also note, that quanteda uses `mclapply` for ngram tokenization.
 
 On larger ngrams performance gap will be even more considerable (I guess another 10x for each next N).
 
@@ -20,7 +20,7 @@ On larger ngrams performance gap will be even more considerable (I guess another
 ```r
 library(quanteda)
 library(magrittr)
-library(tmlite)
+library(text2vec)
 dt <- fread('~/Downloads/labeledTrainData.tsv', nrows = 25000)
 system.time(
   quantedaDtm <- dfm(dt[['review']])
@@ -36,7 +36,7 @@ Elapsed time: 5.231 seconds.
    user  system elapsed   
   5.065   0.172   5.232 
 
-## tmlite
+## text2vec
 ```r
 system.time ({
   corp <- create_dict_corpus(src = dt[['review']], 
@@ -76,7 +76,7 @@ Elapsed time: 99.617 seconds.
    user  system elapsed   
 184.346   2.714  99.617  
 
-## tmlite
+## text2vec
 ```r
 system.time ({
   corp <- create_dict_corpus(src = dt[['review']], 

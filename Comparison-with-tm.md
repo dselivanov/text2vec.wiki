@@ -1,4 +1,4 @@
-## Reasons why I started develop tmlite
+## Reasons why I started develop text2vec
 
 **All conslusions below are based on personal experience so they can be heavily biased.**
 
@@ -12,7 +12,7 @@ So why you should not use **tm**:
 2. **tm** is not very efficient (from my experience). I found it very slow and what is more important - **very RAM unfriendly and RAM-greedy**. (I'll provide few examples below). As I understand it is designed more for academia researchers, then data science practitioners. It perfectly handles metadata, processes different encodings. API is very high-level, but the price for that is performance.
 3. Can only handle documents that fit in RAM. (To be fair I should say, that there is `PCorpus()` function. But it seems it cannot help with Document-Term matrix construction when size of the documents larger than RAM - see examples below. `DocumentTermMatrix()` is **very** RAM-greedy).
 
-In contrast [tmlite](https://github.com/dselivanov/tmlite) is **designed for practitioners** (and kagglers!) who:
+In contrast [text2vec](https://github.com/dselivanov/text2vec) is **designed for practitioners** (and kagglers!) who:
  - understand what they want and how to do that. So we will not expose trivial high-level API like `findAssocs`, `findFreqTerms`, etc.
  - work with medium to large collections of documents
  - have at least medium level of experience in R and know basic concepts of functional programming
@@ -21,7 +21,7 @@ In contrast [tmlite](https://github.com/dselivanov/tmlite) is **designed for pra
 
 ### Some naive benchmarks on Document-Trem matrix construction
 
-Here I'll provide simple benchmark, which can give some impression about **tmlite** speed, compared to **tm**. For now we assume, that documents are already in memory, so we only need to clean text and tokenize it:
+Here I'll provide simple benchmark, which can give some impression about **text2vec** speed, compared to **tm**. For now we assume, that documents are already in memory, so we only need to clean text and tokenize it:
 
 ```r
 library(tm)
@@ -37,7 +37,7 @@ library(tm)
 
 ```r
 library(data.table)
-library(tmlite)
+library(text2vec)
 dt <- fread('~/Downloads/labeledTrainData.tsv')
 txt <- dt[['review']]
 print(object.size(txt), quote = FALSE, units = "Mb")
@@ -101,7 +101,7 @@ system.time ( dtm_tm <- DocumentTermMatrix(corpus_tm, control = list(tokenize = 
 ##    user  system elapsed 
 ##  14.411   0.759  11.442
 ```
-Now lets check timings for **tmlite**:
+Now lets check timings for **text2vec**:
 
 ```r
 system.time ( corp <- create_dict_corpus(src = txt, 
@@ -206,7 +206,7 @@ system.time ( dtm_tm <- DocumentTermMatrix(corpus_tm, control = list(tokenize = 
 ##    user  system elapsed 
 ##  94.081   3.826  50.138
 ```
-Compare with **tmlite**:
+Compare with **text2vec**:
 
 ```r
 system.time ( corp <- create_dict_corpus(src = txt, 
@@ -230,7 +230,7 @@ system.time ( corp <- create_dict_corpus(src = txt,
 
 ```r
 # only around 9 sec and 120 Mb of ram
-system.time ( dtm_tmlite <- get_dtm(corpus = corp, type = "dgTMatrix"))
+system.time ( dtm_text2vec <- get_dtm(corpus = corp, type = "dgTMatrix"))
 ```
 
 
@@ -245,10 +245,10 @@ system.time ( dtm_tmlite <- get_dtm(corpus = corp, type = "dgTMatrix"))
 ```r
 # less than 1 second
 ```
-So here **tmlite 8 times faster** and what is much more important **consumes 20 times less RAM**. On large collections of documents speed up will be even more significant. 
+So here **text2vec 8 times faster** and what is much more important **consumes 20 times less RAM**. On large collections of documents speed up will be even more significant. 
 
 ## Document-Term Matrix manipulations
-In practice it can be usefull to remove common and uncommon terms. Both packages provide functions for that: `removeSparseTerms()` in **tm** and `dtm_remove_common_terms` in **tmlite**. Also note, that `removeSparseTerms()` can only remove uncommon terms, so to be fair we will test only that functionality:
+In practice it can be usefull to remove common and uncommon terms. Both packages provide functions for that: `removeSparseTerms()` in **tm** and `dtm_remove_common_terms` in **text2vec**. Also note, that `removeSparseTerms()` can only remove uncommon terms, so to be fair we will test only that functionality:
 
 ```r
 system.time( dtm_tm_reduced <- removeSparseTerms(dtm_tm, 0.99))
@@ -265,7 +265,7 @@ system.time( dtm_tm_reduced <- removeSparseTerms(dtm_tm, 0.99))
 
 ```r
 # common = 1 => do not remove common terms
-system.time( dtm_tmlite_reduced <- dtm_tmlite %>% 
+system.time( dtm_text2vec_reduced <- dtm_text2vec %>% 
                dtm_transform(filter_commons_transformer, term_freq = c(common = 0.001, uncommon = 0.975)))
 ```
 
@@ -304,7 +304,7 @@ system.time( dtm_tm_tfidf <- weightTfIdf(dtm_tm, normalize = T))
 # common = 1 => do not remove common terms
 # timings slightly greate than weightTfIdf, because all transformations optimized for 
 # dgCMatrix format, which is standart for sparse matrices in R
-system.time( dtm_tmlite_tfidf <- dtm_tmlite %>% 
+system.time( dtm_text2vec_tfidf <- dtm_text2vec %>% 
                dtm_transform(tfidf_transformer))
 ```
 
@@ -319,8 +319,8 @@ system.time( dtm_tmlite_tfidf <- dtm_tmlite %>%
 
 ```r
 # for dtm in dgCMatrix timings should be equal
-dtm_tmlite_dgc<-  as(dtm_tmlite, "dgCMatrix")
-system.time( dtm_tmlite_tfidf <- dtm_tmlite_dgc %>% 
+dtm_text2vec_dgc<-  as(dtm_text2vec, "dgCMatrix")
+system.time( dtm_text2vec_tfidf <- dtm_text2vec_dgc %>% 
                dtm_transform(tfidf_transformer))
 ```
 

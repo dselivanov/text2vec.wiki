@@ -76,10 +76,10 @@ print()
 done in 3.405414s at 6.476MB/s
 Found 102563 unique terms
 
-# R tmlite version
+# R text2vec version
 ```r
 library(magrittr)
-library(tmlite)
+library(text2vec)
 # for fast regular expressions
 # str_split 2-3 times faster, than R's strsplit
 library(stringr)
@@ -131,4 +131,4 @@ system.time({
 
 > 1.965   0.063   2.028
   
-### **`tmlite` is twice faster**
+### **`text2vec` is twice faster**

@@ -1,3 +1,4 @@
+# This document is outdated!!! New benchmark will be available shortly. 
 Here is benchmarks based on [20Newsgroups data](http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz). I pick this dataset, because there is a scikit-learn example: [hashing-vs-dict-vectorizer](http://scikit-learn.org/stable/auto_examples/text/hashing_vs_dict_vectorizer.html#example-text-hashing-vs-dict-vectorizer-py).
 
 ## Python version, borrowed from link above:

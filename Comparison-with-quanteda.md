@@ -1,3 +1,4 @@
+# This document is outdated!!! But current timings should be quite similar.
 [see this issue](https://github.com/dselivanov/text2vec/issues/23)
 
 While tm sucks, I missed really(!) nice [quanteda](https://github.com/kbenoit/quanteda) package.

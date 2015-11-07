@@ -1,4 +1,6 @@
-# Quick reference
+# This document is outdated!!!
+# New version will be available within next few days. 
+# ~~Quick reference~~
 First quick example is based on kaggle's [Bag of Words Meets Bags of Popcorn](https://www.kaggle.com/c/word2vec-nlp-tutorial) competition data - [labeledTrainData.tsv.zip](https://www.kaggle.com/c/word2vec-nlp-tutorial/download/labeledTrainData.tsv.zip).  
 
 Here I'll demostrate flexibility of the corpus creation procedure and how to vectorize large collection of documents. 
